@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Lose N' Found</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4CAF50">
+
+<style>
+
+body{
+font-family: Arial;
+margin:40px;
+background:#f5f5f5;
+}
+
+.container{
+background:white;
+padding:20px;
+border-radius:10px;
+width:400px;
+}
+
+input, textarea, select{
+width:100%;
+padding:8px;
+margin:8px 0;
+}
+
+button{
+padding:10px;
+background:#4CAF50;
+color:white;
+border:none;
+cursor:pointer;
+margin-right:5px;
+}
+
+.item{
+background:#eee;
+padding:10px;
+margin-top:10px;
+border-radius:5px;
+}
+
+.button-group{
+margin:10px 0;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Lose N' Found</h2>
+
+<label>Your Name</label>
+<input id="name">
+
+<label>Item Type</label>
+<select id="type">
+<option>Lost</option>
+<option>Found</option>
+</select>
+
+<label>Item Name</label>
+<input id="item">
+
+<label>Description</label>
+<textarea id="desc"></textarea>
+
+<div class="button-group">
+<button onclick="addItem()">Submit</button>
+<button onclick="clearHistory()">Clear History</button>
+</div>
+
+<h3>Reported Items</h3>
+
+<div id="list"></div>
+
+</div>
+
+<script>
+
+let items = JSON.parse(localStorage.getItem("lostfound")) || []
+
+function displayItems(){
+  document.getElementById("list").innerHTML = ""
+  items.forEach(data=>{
+    let display=`
+    <div class="item">
+    <b>${data.type} Item</b><br>
+    Item: ${data.item}<br>
+    Description: ${data.desc}<br>
+    Reported by: ${data.name}
+    </div>
+    `
+    document.getElementById("list").innerHTML += display
+  })
+}
+
+function addItem(){
+  let name = document.getElementById("name").value
+  let type = document.getElementById("type").value
+  let item = document.getElementById("item").value
+  let desc = document.getElementById("desc").value
+
+  if(!name || !item || !desc){
+    alert("Please fill all fields!")
+    return
+  }
+
+  let newItem = {name, type, item, desc}
+
+  items.push(newItem)
+  localStorage.setItem("lostfound", JSON.stringify(items))
+  displayItems()
+
+  // clear input fields
+  document.getElementById("name").value=""
+  document.getElementById("item").value=""
+  document.getElementById("desc").value=""
+}
+
+// Clear all reports
+function clearHistory(){
+  if(confirm("Are you sure you want to clear all reports?")){
+    items = []
+    localStorage.removeItem("lostfound")
+    displayItems()
+  }
+}
+
+displayItems()
+
+// Register Service Worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('service-worker.js')
+}
+
+</script>
+
+</body>
+</html>
